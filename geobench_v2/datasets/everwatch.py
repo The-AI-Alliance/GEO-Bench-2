@@ -178,7 +178,7 @@ class GeoBenchEverWatch(GeoBenchBaseDataset):
         labels = torch.Tensor(
             [
                 self.class2idx[label]
-                if label is not None
+                if isinstance(label, str)
                 else self.class2idx["Unknown White"]
                 for label in annot_df["label"].tolist()
             ]
