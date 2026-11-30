@@ -145,7 +145,7 @@ class GeoBenchCloudSen12(GeoBenchBaseDataset):
 
         image_dict = self.rearrange_bands(image, self.band_order)
 
-        image = self.data_normalizer(image_dict)
+        image_dict = self.data_normalizer(image_dict)
 
         sample.update(image_dict)
         sample["mask"] = torch.squeeze(mask)
