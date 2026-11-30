@@ -874,7 +874,12 @@ class DatasetBandRegistry:
 
     TREESATAI = MultiModalConfig(
         modalities={
-            "aerial": SensorBandRegistry.RGBN,
+            # aerial files are stored color-infrared first: NIR, green, blue, red
+            "aerial": ModalityConfig(
+                bands=SensorBandRegistry.RGBN.bands,
+                default_order=["nir", "green", "blue", "red"],
+                plot_bands=["red", "green", "blue"],
+            ),
             "s1": ModalityConfig(
                 bands={
                     "vv": BandConfig("vv", ["VV", "vv"], wavelength=None),

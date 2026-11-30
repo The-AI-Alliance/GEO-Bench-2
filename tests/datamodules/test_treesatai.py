@@ -129,6 +129,19 @@ class TestTreeSatAIDataModule:
         assert train_batch["lon"].shape == (datamodule.batch_size,)
         assert train_batch["lat"].shape == (datamodule.batch_size,)
 
+    def test_aerial_band_order(self, datamodule):
+        """Test that aerial band names select the right file channels.
+
+        The aerial files are stored as NIR, green, blue, red.
+        """
+        ds = datamodule.train_dataset
+        planes = torch.arange(4.0).reshape(4, 1, 1).expand(4, 8, 8)
+        out = ds.rearrange_bands(
+            {"aerial": planes}, {"aerial": ["red", "green", "blue", "nir"]}
+        )
+        (image,) = out.values()
+        assert image[:, 0, 0].tolist() == [3.0, 1.0, 2.0, 0.0]
+
     def test_batch_visualization(self, datamodule):
         """Test batch visualization."""
         fig, batch = datamodule.visualize_batch("train")
