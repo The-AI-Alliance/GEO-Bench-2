@@ -75,8 +75,8 @@ class GeoBenchBENV2(GeoBenchBaseDataset):
             "B09": 2289.5380859375,
             "B11": 1556.958740234375,
             "B12": 973.8273315429688,
-            "VH": -12.091922760009766,
-            "VV": -18.96333885192871,
+            "VH": -18.96333885192871,
+            "VV": -12.091922760009766,
         },
         "stds": {
             "B01": 512.3419799804688,
@@ -91,8 +91,8 @@ class GeoBenchBENV2(GeoBenchBaseDataset):
             "B09": 1267.3955078125,
             "B11": 984.2933349609375,
             "B12": 753.2081909179688,
-            "VH": 4.574888229370117,
-            "VV": 5.396073818206787,
+            "VH": 5.396073818206787,
+            "VV": 4.574888229370117,
         },
     }
 
@@ -191,7 +191,7 @@ class GeoBenchBENV2(GeoBenchBaseDataset):
 
         sample_row = self.data_df.read(index)
 
-        # order is vv, vh
+        # s1 file order is vh, vv
         s1_path = sample_row.read(0)
         s2_path = sample_row.read(1)
 
