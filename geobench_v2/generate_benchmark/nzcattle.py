@@ -150,6 +150,7 @@ if __name__ == "__main__":
         args.root, "nzcattle_annotations.parquet"
     )
     annotations_df = pd.read_parquet(annotations_path)
+    annotations_df["bbox"] = annotations_df["bbox"].map(lambda bbox: bbox.tolist())
     tortilla_name = "geobench_nzcattle.tortilla"
 
     create_tortilla(
