@@ -9,6 +9,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pytest
+import rasterio
 import torch
 from pytest import MonkeyPatch
 from torchgeo.datasets import DatasetNotFoundError
@@ -64,6 +65,23 @@ class TestCloudSen12DataModule:
         assert len(datamodule.train_dataloader()) > 0
         assert len(datamodule.val_dataloader()) > 0
         assert len(datamodule.test_dataloader()) > 0
+
+    def test_sample_is_normalized(self, datamodule):
+        """Test that the returned image is the normalized one, not the raw one."""
+        ds = datamodule.train_dataset
+        transforms, ds.transforms = ds.transforms, None
+        try:
+            sample = ds[0]
+        finally:
+            ds.transforms = transforms
+
+        with rasterio.open(ds.data_df.read(0).read(0)) as src:
+            raw = torch.from_numpy(src.read(out_dtype="float32")).float()
+        raw_dict = ds.rearrange_bands(raw, ds.band_order)
+        expected = ds.data_normalizer(raw_dict)["image"]
+
+        assert torch.allclose(sample["image"], expected)
+        assert not torch.allclose(sample["image"], raw_dict["image"])
 
     def test_load_batch_and_check_dims(self, datamodule):
         """Test loading a batch."""
