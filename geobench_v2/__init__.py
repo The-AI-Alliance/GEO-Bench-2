@@ -7,4 +7,4 @@ A comprehensive evaluation framework for geospatial machine learning models.
 """
 
 __authors__ = ("Nils Lehmann", "Naomi Simumba", "Paolo Fraccaro", "Alexandre Lacoste")
-__version__ = "0.1.0.dev0"
+__version__ = "0.9.1"
