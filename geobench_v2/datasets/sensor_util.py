@@ -383,7 +383,13 @@ class DatasetBandRegistry:
                 plot_bands=["B04", "B03", "B02"],
                 native_resolution=10,
             ),
-            "s1": SensorBandRegistry.SENTINEL1,
+            # s1 files are stored as VH, VV (see generate_benchmark/benv2.py)
+            "s1": ModalityConfig(
+                bands=SensorBandRegistry.SENTINEL1.bands,
+                default_order=["VH", "VV"],
+                plot_bands=["VV", "VH"],
+                native_resolution=10,
+            ),
         },
         default_order={
             "s2": [

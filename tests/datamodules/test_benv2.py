@@ -9,6 +9,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pytest
+import torch
 from pytest import MonkeyPatch
 from torchgeo.datasets import DatasetNotFoundError
 
@@ -62,6 +63,17 @@ def datamodule(
 
 class TestBENV2DataModule:
     """Test cases for BENV2 datamodule functionality."""
+
+    def test_s1_band_order(self, datamodule):
+        """Test that S1 band names select the right file channels.
+
+        The S1 files are stored as VH, VV.
+        """
+        ds = datamodule.train_dataset
+        planes = torch.arange(2.0).reshape(2, 1, 1).expand(2, 8, 8)
+        out = ds.rearrange_bands({"s1": planes}, {"s1": ["VV", "VH"]})
+        (image,) = out.values()
+        assert image[:, 0, 0].tolist() == [1.0, 0.0]
 
     def test_loaders(self, datamodule):
         """Test if dataloaders are created successfully."""
