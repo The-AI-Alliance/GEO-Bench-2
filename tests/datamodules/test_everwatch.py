@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import pandas as pd
 import pytest
 from pytest import MonkeyPatch
 
@@ -79,3 +80,20 @@ class TestEverWatchDataModule:
 
         fig.savefig(os.path.join("tests", "data", "everwatch", "test_batch.png"))
         plt.close(fig)
+
+    def test_missing_label(self, datamodule):
+        """Test that a missing species name maps to 'Unknown White'."""
+        ds = datamodule.train_dataset
+        annot_df = pd.DataFrame(
+            {
+                "xmin": [0.0, 1.0, 2.0],
+                "ymin": [0.0, 1.0, 2.0],
+                "xmax": [5.0, 6.0, 7.0],
+                "ymax": [5.0, 6.0, 7.0],
+                "label": [ds.classes[0], float("nan"), None],
+            }
+        )
+        boxes, labels = ds._load_target(annot_df)
+        unknown = ds.class2idx["Unknown White"]
+        assert boxes.shape == (3, 4)
+        assert labels.tolist() == [0, unknown, unknown]
