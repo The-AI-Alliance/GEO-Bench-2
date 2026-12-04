@@ -149,7 +149,9 @@ fix = true
 skip-magic-trailing-comma = true
 
 [tool.ruff.lint]
+# S301/S302/S307/S506 guard against deserializing untrusted data (GHSA-6rc6-6gmr-73w8)
 select = ["E4", "E7", "E9", "F", "D", "I", "UP"]
+extend-select = ["S301", "S302", "S307", "S506"]
 
 [tool.ruff.lint.per-file-ignores]
 "docs/**" = ["D"]
