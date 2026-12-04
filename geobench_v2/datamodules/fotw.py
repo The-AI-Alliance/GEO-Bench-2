@@ -9,10 +9,10 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import pandas as pd
-import tacoreader
 import torch
 import torch.nn as nn
 from matplotlib.colors import ListedColormap
+from tacoreader import v1 as tacoreader
 from torchgeo.datasets.utils import percentile_normalization
 
 from geobench_v2.datasets import GeoBenchFieldsOfTheWorld

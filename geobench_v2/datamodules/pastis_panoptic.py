@@ -11,11 +11,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import skimage
-import tacoreader
 import torch
 import torch.nn as nn
 from einops import rearrange
 from matplotlib import patches
+from tacoreader import v1 as tacoreader
 from torchgeo.datasets.utils import percentile_normalization
 
 from geobench_v2.datasets import GeoBenchPASTIS

@@ -12,12 +12,12 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
+import pytortilla
 import rasterio
-import tacoreader
-import tacotoolbox
 from rasterio.errors import NotGeoreferencedWarning
 from skimage.transform import resize
 from sklearn.model_selection import train_test_split
+from tacoreader import v1 as tacoreader
 from tqdm import tqdm
 
 from geobench_v2.generate_benchmark.utils import create_subset_from_df
@@ -109,7 +109,7 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name):
         for modality in modalities:
             # for timesteps
             for path, month in zip(row[f"{modality}_paths"], row[f"{modality}_months"]):
-                sample = tacotoolbox.tortilla.datamodel.Sample(
+                sample = pytortilla.datamodel.Sample(
                     id=f"{row['chip_id']}_{modality}_{month}",
                     path=os.path.join(root_dir, path),
                     file_format="GTiff",
@@ -122,7 +122,7 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name):
 
                 modality_samples.append(sample)
 
-        sample = tacotoolbox.tortilla.datamodel.Sample(
+        sample = pytortilla.datamodel.Sample(
             id=f"{row['chip_id']}_AGBM",
             path=os.path.join(root_dir, row["agbm_path"]),
             file_format="GTiff",
@@ -134,9 +134,9 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name):
 
         modality_samples.append(sample)
 
-        taco_samples = tacotoolbox.tortilla.datamodel.Samples(samples=modality_samples)
+        taco_samples = pytortilla.datamodel.Samples(samples=modality_samples)
         samples_path = os.path.join(tortilla_dir, f"sample_{idx}.tortilla")
-        tacotoolbox.tortilla.create(taco_samples, samples_path, quiet=True, nworkers=4)
+        pytortilla.create(taco_samples, samples_path, quiet=True, nworkers=4)
 
     all_tortilla_files = sorted(glob.glob(os.path.join(tortilla_dir, "*.tortilla")))
 
@@ -149,7 +149,7 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name):
     ):
         sample_data = tacoreader.load(tortilla_file).iloc[0]
 
-        sample_tortilla = tacotoolbox.tortilla.datamodel.Sample(
+        sample_tortilla = pytortilla.datamodel.Sample(
             id=os.path.basename(tortilla_file).split(".")[0],
             path=tortilla_file,
             file_format="TORTILLA",
@@ -158,8 +158,8 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name):
         )
         samples.append(sample_tortilla)
 
-    final_samples = tacotoolbox.tortilla.datamodel.Samples(samples=samples)
-    tacotoolbox.tortilla.create(
+    final_samples = pytortilla.datamodel.Samples(samples=samples)
+    pytortilla.create(
         final_samples,
         os.path.join(save_dir, tortilla_name),
         quiet=True,

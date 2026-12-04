@@ -12,10 +12,10 @@ import warnings
 import h5py
 import numpy as np
 import pandas as pd
+import pytortilla
 import rasterio
-import tacoreader
-import tacotoolbox
 from rasterio.transform import Affine
+from tacoreader import v1 as tacoreader
 from tqdm import tqdm
 
 from geobench_v2.generate_benchmark.source_metadata import classification_label
@@ -104,7 +104,7 @@ def create_tortilla(root_dir, metadata_df, save_dir, tortilla_name):
         with rasterio.open(tmp_file_path, "w", **profile) as dst:
             dst.write(data)
 
-        sample = tacotoolbox.tortilla.datamodel.Sample(
+        sample = pytortilla.datamodel.Sample(
             id="image",
             path=tmp_file_path,
             file_format="GTiff",
@@ -121,9 +121,9 @@ def create_tortilla(root_dir, metadata_df, save_dir, tortilla_name):
             lon=lon,
         )
 
-        taco_samples = tacotoolbox.tortilla.datamodel.Samples(samples=[sample])
+        taco_samples = pytortilla.datamodel.Samples(samples=[sample])
         samples_path = os.path.join(tortilla_dir, f"sample_{sample_id}.tortilla")
-        tacotoolbox.tortilla.create(taco_samples, samples_path, quiet=True)
+        pytortilla.create(taco_samples, samples_path, quiet=True)
 
     all_tortilla_files = sorted(glob.glob(os.path.join(tortilla_dir, "*.tortilla")))
 
@@ -152,7 +152,7 @@ def create_tortilla(root_dir, metadata_df, save_dir, tortilla_name):
         sample_data = tacoreader.load(tortilla_file).iloc[0]
         # import pdb
         # pdb.set_trace()
-        sample_tortilla = tacotoolbox.tortilla.datamodel.Sample(
+        sample_tortilla = pytortilla.datamodel.Sample(
             id=os.path.basename(tortilla_file).split(".")[0],
             path=tortilla_file,
             file_format="TORTILLA",
@@ -170,10 +170,8 @@ def create_tortilla(root_dir, metadata_df, save_dir, tortilla_name):
         )
         samples.append(sample_tortilla)
 
-    final_samples = tacotoolbox.tortilla.datamodel.Samples(samples=samples)
-    tacotoolbox.tortilla.create(
-        final_samples, os.path.join(save_dir, tortilla_name), quiet=True
-    )
+    final_samples = pytortilla.datamodel.Samples(samples=samples)
+    pytortilla.create(final_samples, os.path.join(save_dir, tortilla_name), quiet=True)
 
 
 def main():

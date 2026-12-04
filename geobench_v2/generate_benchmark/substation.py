@@ -13,11 +13,11 @@ import pdb
 import h5py
 import numpy as np
 import pandas as pd
+import pytortilla
 import rasterio
-import tacoreader
-import tacotoolbox
 from pyproj import CRS, Transformer
 from rasterio.transform import Affine
+from tacoreader import v1 as tacoreader
 from tqdm import tqdm
 
 from geobench_v2.generate_benchmark.utils import create_unittest_subset
@@ -192,7 +192,7 @@ def create_tortilla(metadata_df, save_dir, tortilla_name):
                 }
             )
 
-        image_sample = tacotoolbox.tortilla.datamodel.Sample(
+        image_sample = pytortilla.datamodel.Sample(
             id="image",
             path=new_image_path,
             file_format="GTiff",
@@ -211,19 +211,19 @@ def create_tortilla(metadata_df, save_dir, tortilla_name):
             lat=lat,
         )
 
-        annotations_sample = tacotoolbox.tortilla.datamodel.Sample(
+        annotations_sample = pytortilla.datamodel.Sample(
             id="annotations",
             path=annotations_file,
             file_format="HDF5",
             data_split=split,
         )
 
-        taco_samples = tacotoolbox.tortilla.datamodel.Samples(
+        taco_samples = pytortilla.datamodel.Samples(
             samples=[image_sample, annotations_sample]
         )
 
         sample_path = os.path.join(tortilla_dir, f"sample_{idx}.tortilla")
-        tacotoolbox.tortilla.create(taco_samples, sample_path, quiet=True)
+        pytortilla.create(taco_samples, sample_path, quiet=True)
 
     all_tortilla_files = sorted(glob.glob(os.path.join(tortilla_dir, "*.tortilla")))
 
@@ -231,7 +231,7 @@ def create_tortilla(metadata_df, save_dir, tortilla_name):
     for tortilla_file in tqdm(all_tortilla_files, desc="Building final tortilla"):
         sample_data = tacoreader.load(tortilla_file).iloc[0]
 
-        sample = tacotoolbox.tortilla.datamodel.Sample(
+        sample = pytortilla.datamodel.Sample(
             id=os.path.basename(tortilla_file).split(".")[0],
             path=tortilla_file,
             file_format="TORTILLA",
@@ -247,10 +247,10 @@ def create_tortilla(metadata_df, save_dir, tortilla_name):
         )
         samples.append(sample)
 
-    final_samples = tacotoolbox.tortilla.datamodel.Samples(samples=samples)
+    final_samples = pytortilla.datamodel.Samples(samples=samples)
     final_path = os.path.join(save_dir, tortilla_name)
     pdb.set_trace()
-    tacotoolbox.tortilla.create(final_samples, final_path, quiet=False, nworkers=1)
+    pytortilla.create(final_samples, final_path, quiet=False, nworkers=1)
 
 
 if __name__ == "__main__":

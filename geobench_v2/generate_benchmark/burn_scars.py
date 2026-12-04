@@ -6,10 +6,10 @@ import os
 
 import numpy as np
 import pandas as pd
+import pytortilla
 import rasterio
-import tacoreader
-import tacotoolbox
 from pyproj import CRS, Transformer
+from tacoreader import v1 as tacoreader
 from tqdm import tqdm
 
 from geobench_v2.generate_benchmark.utils import create_unittest_subset
@@ -83,7 +83,7 @@ def create_tortilla(dataset_dir, save_dir, tortilla_name):
         transformer = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
         lon, lat = transformer.transform(centroid_x, centroid_y)
 
-        image_sample = tacotoolbox.tortilla.datamodel.Sample(
+        image_sample = pytortilla.datamodel.Sample(
             id="image",
             path=geotiff_path,
             file_format="GTiff",
@@ -104,7 +104,7 @@ def create_tortilla(dataset_dir, save_dir, tortilla_name):
             mask_sum = np.sum(mask)
 
         # Create annotation part
-        label_sample = tacotoolbox.tortilla.datamodel.Sample(
+        label_sample = pytortilla.datamodel.Sample(
             id="label",
             path=metadata_df["label_file"].values[idx],
             file_format="GTiff",
@@ -119,12 +119,12 @@ def create_tortilla(dataset_dir, save_dir, tortilla_name):
             burn_scar=mask_sum,
         )
 
-        taco_samples = tacotoolbox.tortilla.datamodel.Samples(
+        taco_samples = pytortilla.datamodel.Samples(
             samples=[image_sample, label_sample]
         )
 
         sample_path = os.path.join(tortilla_dir, f"sample_{idx}.tortilla")
-        tacotoolbox.tortilla.create(taco_samples, sample_path, quiet=True)
+        pytortilla.create(taco_samples, sample_path, quiet=True)
 
     # Merge all individual tortillas into one dataset
     all_tortilla_files = sorted(glob.glob(os.path.join(tortilla_dir, "*.tortilla")))
@@ -133,7 +133,7 @@ def create_tortilla(dataset_dir, save_dir, tortilla_name):
     for tortilla_file in tqdm(all_tortilla_files, desc="Building final tortilla"):
         sample_data = tacoreader.load(tortilla_file).iloc[0]
 
-        sample = tacotoolbox.tortilla.datamodel.Sample(
+        sample = pytortilla.datamodel.Sample(
             id=os.path.basename(tortilla_file).split(".")[0],
             path=tortilla_file,
             file_format="TORTILLA",
@@ -149,9 +149,9 @@ def create_tortilla(dataset_dir, save_dir, tortilla_name):
         )
         samples.append(sample)
 
-    final_samples = tacotoolbox.tortilla.datamodel.Samples(samples=samples)
+    final_samples = pytortilla.datamodel.Samples(samples=samples)
     final_path = os.path.join(save_dir, tortilla_name)
-    tacotoolbox.tortilla.create(final_samples, final_path, quiet=False, nworkers=1)
+    pytortilla.create(final_samples, final_path, quiet=False, nworkers=1)
 
 
 if __name__ == "__main__":

@@ -16,9 +16,9 @@ import geopandas as gpd
 import h5py
 import numpy as np
 import pandas as pd
-import tacoreader
-import tacotoolbox
+import pytortilla
 from skimage.transform import resize
+from tacoreader import v1 as tacoreader
 from torchgeo.datasets import PASTIS
 from tqdm import tqdm
 
@@ -242,7 +242,7 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name) -> None:
         for modality in modalities:
             path = os.path.join(root_dir, row[modality + "_path"])
 
-            sample = tacotoolbox.tortilla.datamodel.Sample(
+            sample = pytortilla.datamodel.Sample(
                 id=modality,
                 path=path,
                 file_format="HDF5",
@@ -257,9 +257,9 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name) -> None:
 
             modality_samples.append(sample)
 
-        taco_samples = tacotoolbox.tortilla.datamodel.Samples(samples=modality_samples)
+        taco_samples = pytortilla.datamodel.Samples(samples=modality_samples)
         samples_path = os.path.join(tortilla_dir, f"sample_{idx}.tortilla")
-        tacotoolbox.tortilla.create(taco_samples, samples_path, quiet=True, nworkers=4)
+        pytortilla.create(taco_samples, samples_path, quiet=True, nworkers=4)
 
     all_tortilla_files = glob.glob(os.path.join(tortilla_dir, "*.tortilla"))
     all_tortilla_files = sorted(
@@ -279,7 +279,7 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name) -> None:
 
         sample_data = taco_df.iloc[0]
 
-        sample_tortilla = tacotoolbox.tortilla.datamodel.Sample(
+        sample_tortilla = pytortilla.datamodel.Sample(
             id=os.path.basename(tortilla_file).split(".")[0],
             path=tortilla_file,
             file_format="TORTILLA",
@@ -294,8 +294,8 @@ def create_tortilla(root_dir, df, save_dir, tortilla_name) -> None:
         samples.append(sample_tortilla)
 
     # create final taco file
-    final_samples = tacotoolbox.tortilla.datamodel.Samples(samples=samples)
-    tacotoolbox.tortilla.create(
+    final_samples = pytortilla.datamodel.Samples(samples=samples)
+    pytortilla.create(
         final_samples, os.path.join(save_dir, tortilla_name), quiet=True, nworkers=4
     )
 
@@ -557,7 +557,7 @@ def create_compact_unittest_tortilla_from_final(
                 dset.attrs["modality"] = modality
                 dset.attrs["source_patch_id"] = patch_id
 
-            sample = tacotoolbox.tortilla.datamodel.Sample(
+            sample = pytortilla.datamodel.Sample(
                 id=modality,
                 path=h5_abs,
                 file_format="HDF5",
@@ -571,16 +571,16 @@ def create_compact_unittest_tortilla_from_final(
             )
             modality_samples.append(sample)
 
-        per_sample = tacotoolbox.tortilla.datamodel.Samples(samples=modality_samples)
+        per_sample = pytortilla.datamodel.Samples(samples=modality_samples)
         part_path = os.path.join(out_tortilla_dir, f"{sample_id}.tortilla")
-        tacotoolbox.tortilla.create(per_sample, part_path, quiet=True, nworkers=4)
+        pytortilla.create(per_sample, part_path, quiet=True, nworkers=4)
         written_parts.append(part_path)
 
     merged_samples = []
     for tf in sorted(written_parts):
         row = tacoreader.load(tf).iloc[0]
         merged_samples.append(
-            tacotoolbox.tortilla.datamodel.Sample(
+            pytortilla.datamodel.Sample(
                 id=os.path.basename(tf).split(".")[0],
                 path=tf,
                 file_format="TORTILLA",
@@ -593,9 +593,9 @@ def create_compact_unittest_tortilla_from_final(
                 patch_id=str(row.get("patch_id")),
             )
         )
-    final = tacotoolbox.tortilla.datamodel.Samples(samples=merged_samples)
+    final = pytortilla.datamodel.Samples(samples=merged_samples)
     final_path = os.path.join(save_dir, out_name)
-    tacotoolbox.tortilla.create(final, final_path, quiet=True, nworkers=4)
+    pytortilla.create(final, final_path, quiet=True, nworkers=4)
     print(f"Wrote compact unittest tortilla: {final_path}")
     return final_path
 

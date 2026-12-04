@@ -20,9 +20,9 @@ jobs:
         python-version: ['3.11', '3.12', '3.13']
     steps:
     - name: Clone repo
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
     - name: Set up python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
     - name: Install pip dependencies
@@ -36,6 +36,6 @@ jobs:
       run: |
         python -m pytest tests --cov=geobench_v2 --cov-report=xml
     - name: Report coverage
-      uses: codecov/codecov-action@v5.5.2
+      uses: codecov/codecov-action@v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}

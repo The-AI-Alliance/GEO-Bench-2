@@ -6,7 +6,9 @@ updates:
     schedule:
       interval: 'weekly'
   - package-ecosystem: 'pip'
-    directory: '/requirements'
+    directories:
+      - '/'
+      - '/requirements'
     schedule:
       interval: 'daily'
     groups:

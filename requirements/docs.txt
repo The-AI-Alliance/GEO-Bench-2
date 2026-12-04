@@ -1,8 +1,2 @@
-sphinx>=4,<10
-ipywidgets>=7
-nbsphinx>=0.8.5
-sphinx-book-theme>=1.0.1
-myst-parser>=2.0
-sphinx-togglebutton>=0.3.2
-jupytext>=1.15.2
-pandoc>=2.4
+# Install from the repository root.
+.[docs]

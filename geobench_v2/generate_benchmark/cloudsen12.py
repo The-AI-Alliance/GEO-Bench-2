@@ -8,8 +8,8 @@ import os
 
 import numpy as np
 import pandas as pd
-import tacoreader
 from huggingface_hub import snapshot_download
+from tacoreader import v1 as tacoreader
 
 from geobench_v2.generate_benchmark.utils import (
     create_subset_from_df,
