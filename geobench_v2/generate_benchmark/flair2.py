@@ -131,15 +131,19 @@ def generate_metadata_df(save_dir: str, root: str) -> pd.DataFrame:
     )
 
     metadata_df["aerial_path"] = metadata_df.apply(
-        lambda x: "data" + os.sep + "train-val" + os.sep + x["aerial_path"]
-        if x["split"] in ["train", "validation"]
-        else "data" + os.sep + "flair#2-test" + os.sep + x["aerial_path"],
+        lambda x: (
+            "data" + os.sep + "train-val" + os.sep + x["aerial_path"]
+            if x["split"] in ["train", "validation"]
+            else "data" + os.sep + "flair#2-test" + os.sep + x["aerial_path"]
+        ),
         axis=1,
     )
     metadata_df["mask_path"] = metadata_df.apply(
-        lambda x: "data" + os.sep + "train-val" + os.sep + x["mask_path"]
-        if x["split"] in ["train", "validation"]
-        else "data" + os.sep + "flair#2-test" + os.sep + x["mask_path"],
+        lambda x: (
+            "data" + os.sep + "train-val" + os.sep + x["mask_path"]
+            if x["split"] in ["train", "validation"]
+            else "data" + os.sep + "flair#2-test" + os.sep + x["mask_path"]
+        ),
         axis=1,
     )
 

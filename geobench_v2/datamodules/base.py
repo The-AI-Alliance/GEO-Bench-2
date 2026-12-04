@@ -21,6 +21,7 @@ from torch.utils.data import DataLoader, Dataset
 from .utils import (
     MultiModalClassificationAugmentation,
     MultiTemporalSegmentationAugmentation,
+    SampleResize,
 )
 
 
@@ -655,18 +656,9 @@ class GeoBenchSegmentationDataModule(GeoBenchDataModule):
         Image resizing and normalization happens on the dataset level on individual data samples.
         """
         return (
-            K.AugmentationSequential(
-                K.Resize(size=(self.img_size, self.img_size), keepdim=True),
-                data_keys=None,
-            ),
-            K.AugmentationSequential(
-                K.Resize(size=(self.img_size, self.img_size), keepdim=True),
-                data_keys=None,
-            ),
-            K.AugmentationSequential(
-                K.Resize(size=(self.img_size, self.img_size), keepdim=True),
-                data_keys=None,
-            ),
+            SampleResize(self.img_size),
+            SampleResize(self.img_size),
+            SampleResize(self.img_size),
         )
 
     def load_metadata(self) -> pd.DataFrame:
@@ -788,18 +780,9 @@ class GeoBenchObjectDetectionDataModule(GeoBenchDataModule):
         Image resizing and normalization happens on dataset level on individual data samples.
         """
         return (
-            K.AugmentationSequential(
-                K.Resize(size=(self.img_size, self.img_size), keepdim=True),
-                data_keys=None,
-            ),
-            K.AugmentationSequential(
-                K.Resize(size=(self.img_size, self.img_size), keepdim=True),
-                data_keys=None,
-            ),
-            K.AugmentationSequential(
-                K.Resize(size=(self.img_size, self.img_size), keepdim=True),
-                data_keys=None,
-            ),
+            SampleResize(self.img_size),
+            SampleResize(self.img_size),
+            SampleResize(self.img_size),
         )
 
     def load_metadata(self) -> pd.DataFrame:
