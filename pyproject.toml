@@ -44,6 +44,7 @@ dependencies = [
     "omegaconf>=2.3.1",
     # Released benchmark files use the legacy Tortilla DataFrame API.
     "tacoreader>=2.4.21",
+    "requests>=2.34.2",
     "pandas>=3.1.2",
     "pillow>=13.0.0",
     "torch>=2.15.0",
