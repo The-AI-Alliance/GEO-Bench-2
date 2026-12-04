@@ -140,8 +140,8 @@ if __name__ == "__main__":
         "--annotations",
         default=None,
         help="Path to the annotations parquet file, defaults to "
-        "'nzcattle_annotations.parquet' inside --root. Convert a legacy pickle with "
-        "pandas.read_pickle(...).to_parquet(...) before running this script.",
+        "'nzcattle_annotations.parquet' inside --root. Only convert legacy pickles "
+        "from a trusted source.",
     )
 
     args = parser.parse_args()
