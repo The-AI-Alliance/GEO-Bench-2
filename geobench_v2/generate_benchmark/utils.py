@@ -10,8 +10,8 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import matplotlib.pyplot as plt
 import pandas as pd
-import tacoreader
 from matplotlib.lines import Line2D
+from tacoreader import v1 as tacoreader
 
 
 def plot_sample_locations(

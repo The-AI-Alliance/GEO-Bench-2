@@ -11,10 +11,10 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import matplotlib.pyplot as plt
 import pandas as pd
-import tacoreader
 import torch
 import torch.nn as nn
 from matplotlib.lines import Line2D
+from tacoreader import v1 as tacoreader
 from torch import Tensor
 from torchgeo.datasets.utils import percentile_normalization
 

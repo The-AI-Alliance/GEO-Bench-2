@@ -13,10 +13,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-import tacoreader
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import ConnectionPatch, Rectangle
 from shapely.geometry import Point
+from tacoreader import v1 as tacoreader
 from torch import Tensor
 
 

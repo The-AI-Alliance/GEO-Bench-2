@@ -10,10 +10,10 @@ from typing import Any, Literal
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import tacoreader
 import torch
 import torch.nn as nn
 from einops import rearrange
+from tacoreader import v1 as tacoreader
 from torch import Tensor
 from torchgeo.datasets.utils import percentile_normalization
 

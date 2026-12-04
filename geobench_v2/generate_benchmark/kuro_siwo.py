@@ -13,11 +13,11 @@ from glob import glob
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import pytortilla
 import rasterio
 import rasterio as rio
-import tacoreader
-import tacotoolbox
 from mpl_toolkits.axes_grid1 import make_axes_locatable
+from tacoreader import v1 as tacoreader
 from torchgeo.datasets.utils import percentile_normalization
 from tqdm import tqdm
 
@@ -537,7 +537,7 @@ def create_tortilla(df: pd.DataFrame, root: str, save_dir: str, tortilla_name: s
                 profile = src.profile
 
             date_obj = datetime.strptime(row["flood_date"], "%Y-%m-%d %H:%M:%S")
-            sample = tacotoolbox.tortilla.datamodel.Sample(
+            sample = pytortilla.datamodel.Sample(
                 id=modality,
                 path=modality_path,
                 file_format="GTiff",
@@ -560,9 +560,9 @@ def create_tortilla(df: pd.DataFrame, root: str, save_dir: str, tortilla_name: s
 
             modality_samples.append(sample)
 
-        taco_samples = tacotoolbox.tortilla.datamodel.Samples(samples=modality_samples)
+        taco_samples = pytortilla.datamodel.Samples(samples=modality_samples)
         samples_path = os.path.join(tortilla_dir, (f"{idx}.tortilla"))
-        tacotoolbox.tortilla.create(taco_samples, samples_path, quiet=True)
+        pytortilla.create(taco_samples, samples_path, quiet=True)
 
     all_tortilla_files = sorted(glob(os.path.join(tortilla_dir, "*.tortilla")))
     samples = []
@@ -574,7 +574,7 @@ def create_tortilla(df: pd.DataFrame, root: str, save_dir: str, tortilla_name: s
     ):
         sample_data = tacoreader.load(tortilla_file).iloc[0]
 
-        sample_tortilla = tacotoolbox.tortilla.datamodel.Sample(
+        sample_tortilla = pytortilla.datamodel.Sample(
             id=str(idx),
             path=tortilla_file,
             file_format="TORTILLA",
@@ -596,10 +596,8 @@ def create_tortilla(df: pd.DataFrame, root: str, save_dir: str, tortilla_name: s
         )
         samples.append(sample_tortilla)
 
-    samples = tacotoolbox.tortilla.datamodel.Samples(samples=samples)
-    tacotoolbox.tortilla.create(
-        samples, os.path.join(save_dir, tortilla_name), quiet=True
-    )
+    samples = pytortilla.datamodel.Samples(samples=samples)
+    pytortilla.create(samples, os.path.join(save_dir, tortilla_name), quiet=True)
 
 
 def create_geobench_version(

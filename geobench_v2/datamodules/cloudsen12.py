@@ -9,9 +9,9 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import pandas as pd
-import tacoreader
 import torch
 import torch.nn as nn
+from tacoreader import v1 as tacoreader
 from torch import Tensor
 from torchgeo.datasets.utils import percentile_normalization
 

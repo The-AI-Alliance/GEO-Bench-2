@@ -10,9 +10,9 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 import rasterio
-import tacoreader
 import torch
 import torch.nn as nn
+from tacoreader import v1 as tacoreader
 from torch import Tensor
 from torchgeo.datasets import DatasetNotFoundError, NonGeoDataset
 from torchvision.datasets.utils import download_url
