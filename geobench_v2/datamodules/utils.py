@@ -188,6 +188,34 @@ class MultiTemporalSegmentationAugmentation(nn.Module):
         return batch_out
 
 
+class SampleResize(nn.Module):
+    """Resize a sample's images and spatial targets together."""
+
+    def __init__(self, img_size: int) -> None:
+        """Create a deterministic resize for one sample."""
+        super().__init__()
+        self.resize = K.AugmentationSequential(
+            K.Resize((img_size, img_size), keepdim=True), data_keys=None
+        )
+
+    def forward(self, sample: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
+        """Resize spatial axes without broadcasting static targets over time."""
+        # Kornia interprets T,C,H,W as a batch of T images. Fold T into C
+        # for this spatial-only operation so the target belongs to one sample.
+        temporal_shapes = {
+            key: value.shape[:2]
+            for key, value in sample.items()
+            if key.startswith("image") and value.ndim == 4
+        }
+        inputs = dict(sample)
+        for key in temporal_shapes:
+            inputs[key] = inputs[key].flatten(0, 1)
+        resized = self.resize(inputs)
+        for key, shape in temporal_shapes.items():
+            resized[key] = resized[key].unflatten(0, shape)
+        return resized
+
+
 class TimeSeriesResize(nn.Module):
     """Resize a dictionary of both time-series and single time step images."""
 
